@@ -8,6 +8,7 @@ import {
   StorageSchema,
   type ConversationMessage,
   type Preferences,
+  type ReminderDraft,
   type Reminder,
   type TrustedContact,
 } from "@/lib/samvaad";
@@ -17,9 +18,11 @@ type SamvaadContextValue = {
   reminders: Reminder[];
   preferences: Preferences;
   trustedContact: TrustedContact | null;
+  pendingReminderDraft: ReminderDraft | null;
   hydrated: boolean;
   addMessage: (role: ConversationMessage["role"], text: string, action?: ConversationMessage["action"]) => void;
   clearMessages: () => void;
+  setPendingReminderDraft: (draft: ReminderDraft | null) => void;
   addReminder: (reminder: Omit<Reminder, "id" | "completed" | "notifiedAt">) => void;
   updateReminder: (reminder: Reminder) => void;
   deleteReminder: (id: string) => void;
@@ -36,6 +39,7 @@ export function SamvaadProvider({ children }: { children: ReactNode }) {
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [preferences, setPreferences] = useState<Preferences>(defaultPreferences);
   const [trustedContact, setTrustedContact] = useState<TrustedContact | null>(null);
+  const [pendingReminderDraft, setPendingReminderDraft] = useState<ReminderDraft | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -119,9 +123,11 @@ export function SamvaadProvider({ children }: { children: ReactNode }) {
     reminders,
     preferences,
     trustedContact,
+    pendingReminderDraft,
     hydrated,
     addMessage,
     clearMessages,
+    setPendingReminderDraft,
     addReminder,
     updateReminder,
     deleteReminder,
@@ -129,7 +135,8 @@ export function SamvaadProvider({ children }: { children: ReactNode }) {
     saveTrustedContact,
     clearPersonalMemory,
   }), [
-    messages, reminders, preferences, trustedContact, hydrated, addMessage, clearMessages,
+    messages, reminders, preferences, trustedContact, pendingReminderDraft, hydrated, addMessage, clearMessages,
+    setPendingReminderDraft,
     addReminder, updateReminder, deleteReminder, updatePreferences, saveTrustedContact, clearPersonalMemory,
   ]);
 

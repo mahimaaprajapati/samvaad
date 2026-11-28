@@ -1,5 +1,6 @@
 import { useLocation, Link } from "@tanstack/react-router";
 import { Heart, Home, MessageCircle, Settings2, ShieldCheck, AlarmClock } from "lucide-react";
+import type { ReactNode } from "react";
 
 const navigation = [
   { to: "/", label: "Home", Icon: Home },
@@ -8,7 +9,7 @@ const navigation = [
   { to: "/preferences", label: "Meri pasand", Icon: Settings2 },
 ] as const;
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
 
   return (

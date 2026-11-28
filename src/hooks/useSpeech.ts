@@ -41,18 +41,34 @@ export function useSpeech() {
 
     const instance = new Constructor();
     recognition.current = instance;
+    let receivedText = false;
+    let receivedError = false;
     instance.lang = languageTag[language];
     instance.interimResults = false;
     instance.maxAlternatives = 1;
     instance.onresult = (event) => {
       const transcript = event.results[0]?.[0]?.transcript?.trim();
-      if (transcript) onText(transcript);
+      if (transcript) {
+        receivedText = true;
+        onText(transcript);
+      }
     };
     instance.onerror = (event) => onError(
       event.error === "not-allowed"
         ? "Microphone permission nahi mili. Aap text se bhi baat kar sakte hain."
         : "Awaaz saaf nahi sunai di. Aap dobara koshish karein ya type karein.",
     );
+    instance.onerror = (event) => {
+      receivedError = true;
+      onError(
+        event.error === "not-allowed"
+          ? "Microphone permission nahi mili. Aap text se bhi baat kar sakte hain."
+          : "Awaaz saaf nahi sunai di. Aap dobara koshish karein ya type karein.",
+      );
+    };
+    instance.onend = () => {
+      if (!receivedText && !receivedError) onError("Awaaz sunai nahi di. Aap dobara koshish karein ya type karein.");
+    };
     try {
       instance.start();
       return true;

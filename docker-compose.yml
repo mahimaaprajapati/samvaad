@@ -1,0 +1,13 @@
+services:
+  samvaad:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/app
+      - samvaad_modules:/app/node_modules
+    environment:
+      NODE_ENV: development
+
+volumes:
+  samvaad_modules:

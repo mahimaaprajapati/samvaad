@@ -175,5 +175,5 @@ export function getAssistantReply(text: string, language: Language): AssistantRe
     intent === "reminder" ? "reminders" : intent === "document" ? "documents" :
       intent === "pension" || intent === "bank" || intent === "health" ? "sample-form" : null;
 
-  return { text: replies[language][intent] ?? replies[language].chat, action };
+  return { text: replies[language][intent] ?? replies[language]["chat"] ?? "I’m here with you. Tell me what you need.", action };
 }

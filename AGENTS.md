@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+- Keep Samvaad’s shared local-only state and navigation shell in root providers/components, with conversation, reminders, preferences, and document flows split into focused modules so each user journey stays independent and user information remains on-device.

@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { DocumentReader } from "@/components/DocumentReader";
 import { useSamvaad } from "@/context/SamvaadContext";
 import { useSpeech } from "@/hooks/useSpeech";
-import { getAssistantReply } from "@/lib/samvaad";
+import { getAssistantReply, parseReminderText } from "@/lib/samvaad";
 
 const starters = [
   "Mujhse thodi baat karo.",
@@ -35,7 +35,7 @@ const guidePrompts = [
 ];
 
 export function ConversationDesk({ compact = false }: { compact?: boolean }) {
-  const { messages, addMessage, clearMessages, preferences } = useSamvaad();
+  const { messages, addMessage, clearMessages, preferences, setPendingReminderDraft } = useSamvaad();
   const { voiceSupported, startListening, stopListening, speak, stopSpeaking } = useSpeech();
   const [input, setInput] = useState("");
   const [phase, setPhase] = useState<CompanionMood>(compact ? "greeting" : "idle");
@@ -56,6 +56,7 @@ export function ConversationDesk({ compact = false }: { compact?: boolean }) {
     setPhase("thinking");
     window.setTimeout(() => {
       const reply = getAssistantReply(text, preferences.language);
+      if (reply.action === "reminders") setPendingReminderDraft(parseReminderText(text));
       addMessage("assistant", reply.text, reply.action);
       const isSpeaking = speak(reply.text, preferences.language, () => setPhase("idle"));
       setPhase(isSpeaking ? "speaking" : "idle");
@@ -155,7 +156,14 @@ export function ConversationDesk({ compact = false }: { compact?: boolean }) {
           </p>
           {notice && <p role="status" className="max-w-sm text-center text-sm text-muted-foreground">{notice}</p>}
           <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
-            <Button type="button" variant={phase === "listening" ? "secondary" : "outline"} className="min-h-11" onClick={handleListen}>
+          <Button type="button" variant={phase === "listening" ? "secondary" : "outline"} className="min-h-11" onClick={() => {
+            if (phase === "listening") {
+              stopListening();
+              setPhase("idle");
+            } else {
+              handleListen();
+            }
+          }}>
               <Mic aria-hidden="true" /> {phase === "listening" ? "Sun raha hoon" : "Boliye"}
             </Button>
             {phase === "speaking" && (
